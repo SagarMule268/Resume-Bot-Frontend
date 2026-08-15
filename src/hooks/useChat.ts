@@ -2,13 +2,20 @@ import { useEffect, useState } from "react";
 
 import { streamChatMessage } from "../api/chat";
 import type { Message } from "../types/chat";
-import { createSession } from "../api/sessions";
+import { getSessionMessages } from "../api/sessions";
+
+interface UseChatOptions {
+    sessionId: string | null;
+    onMessageComplete?: () => void;
+}
+
 
 function createMessageId(): string {
     return crypto.randomUUID();
 }
 
-export function useChat() {
+
+export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
     const [messages, setMessages] = useState<Message[]>([{
         id: createMessageId(),
         role: "assistant",
@@ -17,24 +24,32 @@ export function useChat() {
 
 
     const [isLoading, setIsLoading] = useState(false);
-    const [sessionId, setSessionId] =useState<string | null>(null);
-    const[isCreatingSession, setIsCreatingSession]=useState(true);
 
-    useEffect(()=>{
-        async function initializeSession() {
+    useEffect(() => {
+        if (!sessionId) {
+            setMessages([])
+            return;
+
+        }
+
+        async function loadMessages() {
             try {
-                const session =await createSession();
-                setSessionId(session.id);
+                setMessages([]);
+                const data = await getSessionMessages(sessionId);
+                setMessages(
+                    data.map((messages, index) => ({
+                        id: `${sessionId}-${index}`,
+                        role: messages.role,
+                        content: messages.content
+                    }))
+                )
             } catch (error) {
-                console.error("Failed to create chat session",error);
-            }finally{
-                setIsCreatingSession(false);
+                console.error("Failed to load messages: ", error)
             }
         }
 
-        initializeSession();
-
-    },[]);
+        loadMessages();
+    }, [sessionId])
 
     async function sendMessage(question: string) {
         const trimmedQuestion = question.trim();
@@ -81,7 +96,7 @@ export function useChat() {
                     )
                 }
             );
-
+            onMessageComplete?.();
 
         } catch (error) {
             console.error("Streaming request failed ", error);
@@ -108,6 +123,6 @@ export function useChat() {
         sendMessage,
         isLoading,
         sessionId,
-        isCreatingSession,
+
     };
 }
