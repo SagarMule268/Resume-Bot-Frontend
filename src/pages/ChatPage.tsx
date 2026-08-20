@@ -87,7 +87,7 @@ export default function ChatPage() {
 
   function handleSelectSession(sessionId: string) {
     console.log("switch session: ", sessionId);
-
+    
     setActiveSessionId(sessionId);
   }
 

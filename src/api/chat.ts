@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "../config/api";
 import apiClient from "./client";
+import type { StructuredChatResponse } from "../types/chat";
+
 
 export interface ChatRequest{
     session_id:string;
@@ -59,4 +61,20 @@ export async function streamChatMessage(data:StreamChatRequest, onChunk:(chunk: 
 
         onChunk(chunk);
     }
+
 }
+
+
+
+export interface StructuredChatRequest {
+    session_id:string,
+    question:string
+}
+
+export async function structuredChat (data:StructuredChatRequest):Promise<StructuredChatResponse> {
+    const response = await apiClient.post<StructuredChatResponse>("/chat/structured",data)
+
+    return response.data
+    
+}
+

@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { streamChatMessage } from "../api/chat";
 import type { Message } from "../types/chat";
 import { getSessionMessages } from "../api/sessions";
-
+import ChatService from "../services/ChatService";
 interface UseChatOptions {
     sessionId: string | null;
     onMessageComplete?: () => void;
@@ -16,6 +15,7 @@ function createMessageId(): string {
 
 
 export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
+
     const [messages, setMessages] = useState<Message[]>([{
         id: createMessageId(),
         role: "assistant",
@@ -78,42 +78,25 @@ export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
         ]);
 
         setIsLoading(true);
-
         try {
-            await streamChatMessage({
-                session_id: sessionId,
-                question: trimmedQuestion
-            },
-                (chunk) => {
-                    setMessages((prev) =>
-                        prev.map((message) =>
-                            message.id === assistantMessageId ? {
-                                ...message,
-                                content: message.content + chunk,
-                            }
-                                : message
-                        )
-                    )
-                }
-            );
-            onMessageComplete?.();
+            const response = await ChatService.sendStructuredMessage(sessionId, question);
+        
+            const assistantMessage: Message = {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: response.answer,
+                structured: response,
+            };
 
+            setMessages((previous) => [
+                ...previous,
+                assistantMessage,
+            ]);
+             onMessageComplete?.();
         } catch (error) {
-            console.error("Streaming request failed ", error);
-
-
-            setMessages((prev) =>
-                prev.map((message) =>
-                    message.id === assistantMessageId ?
-                        {
-                            ...message,
-                            content: "Sorry, I couldn't process your request."
-                        } : message
-                )
-            );
-
-        } finally {
-            setIsLoading(false)
+            console.error("something went wrong :",error)
+        }finally{
+            setIsLoading(false);
         }
 
     }
