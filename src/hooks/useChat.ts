@@ -35,7 +35,7 @@ export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
         async function loadMessages() {
             try {
                 setMessages([]);
-                const data = await getSessionMessages(sessionId);
+                const data = await getSessionMessages(sessionId as string);
                 setMessages(
                     data.map((messages, index) => ({
                         id: `${sessionId}-${index}`,
@@ -80,7 +80,7 @@ export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
         setIsLoading(true);
         try {
             const response = await ChatService.sendStructuredMessage(sessionId, question);
-        
+
             const assistantMessage: Message = {
                 id: crypto.randomUUID(),
                 role: "assistant",
@@ -92,10 +92,10 @@ export function useChat({ sessionId, onMessageComplete }: UseChatOptions) {
                 ...previous,
                 assistantMessage,
             ]);
-             onMessageComplete?.();
+            onMessageComplete?.();
         } catch (error) {
-            console.error("something went wrong :",error)
-        }finally{
+            console.error("something went wrong :", error)
+        } finally {
             setIsLoading(false);
         }
 

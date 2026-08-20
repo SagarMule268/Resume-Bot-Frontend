@@ -47,12 +47,13 @@ export default function ChatInput({
           }}
           placeholder="Ask something to start conversation..."
           rows={1}
+          disabled={disabled}
           className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-gray-500"
         />
 
         <button
           type="submit"
-          disabled={!message.trim()}
+          disabled={disabled || !message.trim()}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-md transition-all hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:bg-gray-700 disabled:text-gray-400"
         >
           <Send size={20} className={message.trim() ? "translate-x-0.5 -translate-y-0.5 transition-transform" : ""} />
